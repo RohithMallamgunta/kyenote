@@ -1,0 +1,25 @@
+.venv/
+venv/
+.python/
+
+__pycache__/
+*.pyc
+.pytest_cache/
+build/
+dist/
+Kyenote-Setup.exe
+smoke-shots/
+scratch/
+docs-cache/
+live-check-audio/
+*.log
+.env
+.env.*
+live-wavs/
+recordings/
+models/
+*.wav
+# The setup speaker test clip is a real asset.
+!assets/audio/*.wav
+# The quiet 'dictation written' cue is a real asset.
+!assets/sounds/*.wav

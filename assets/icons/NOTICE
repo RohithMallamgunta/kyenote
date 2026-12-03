@@ -1,0 +1,13 @@
+These SVG icons are vendored from Lucide (https://lucide.dev), version 0.469.0.
+
+Lucide is licensed under the ISC License (see LICENSE in this folder). Portions
+are from Feather by Cole Bemis, 2013-2022, under the MIT License. The
+copyright notice and permission notice from LICENSE must be preserved.
+
+bookmark-filled.svg is a small local variant of Lucide's bookmark icon with the
+shape filled, used to show a saved history entry.
+
+ui-*.svg are further Lucide icons (same version and licence) added for the one-screen
+redesign: cpu, file-text, chevron-down, download, eye-off, flask-conical, folder, globe,
+circle-help, info, key, keyboard, mouse-pointer, chevron-right, scan, shield, sliders,
+smile, align-left, type and triangle-alert.
