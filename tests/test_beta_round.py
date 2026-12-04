@@ -331,7 +331,7 @@ def test_insights_has_the_sarvam_section(c, m):
     c.settings.usage_by_feature = {"dictation": 1.5, "smart": 0.5}
     m.refresh_stats()
     texts = [m.usage_features.itemAt(i).widget().text() for i in range(m.usage_features.count())]
-    assert "Dictation" in texts and "Smart Write" in texts and "≈ ₹1.50" in texts
+    assert "Dictation" in texts and "Smart Dictate" in texts and "≈ ₹1.50" in texts
     assert hasattr(m, "usage_card") and not hasattr(m, "nonexistent")
 
 

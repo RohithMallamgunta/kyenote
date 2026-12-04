@@ -1027,7 +1027,7 @@ class Controller(QObject):
         """The on-screen Hold buttons behave like the shortcut."""
         if kind == "smart" and not getattr(self.settings, "smart_write", True):
             if down:
-                self.pill.show_message("Smart Write is off. Turn it on on the Dictation page.", "info", 3)
+                self.pill.show_message("Smart Dictate is off. Turn it on on the Dictation page.", "info", 3)
             return
         if down:
             self._arm_hold(kind)
@@ -1105,7 +1105,7 @@ class Controller(QObject):
         from kyenote import offline as offline_mod
         online = is_online()
         if kind in ("edit", "smart") and not online:
-            name = "Voice Edit" if kind == "edit" else "Smart Write"
+            name = "Voice Edit" if kind == "edit" else "Smart Dictate"
             self.pill.show_message(f"No internet. {name} needs a connection.", "warn", 4)
             return
         if kind == "dictate" and not online:
@@ -1208,7 +1208,7 @@ class Controller(QObject):
             run_in_thread(session.finish, lambda out: self.ui(lambda: self._dictation_done(out, target)))
             return
         if kind == "smart":
-            self.pill.show_working("Listening done. Smart Write…")
+            self.pill.show_working("Listening done. Smart Dictate…")
             target = self.session_target
             from kyenote.usage import tagged
             run_in_thread(tagged("smart", session.finish), lambda out: self.ui(lambda: self._smart_heard(out, target)))
@@ -1318,7 +1318,7 @@ class Controller(QObject):
     def _smart_heard(self, outcome, target) -> None:
         """The spoken instruction is in; ask sarvam-105b to write the finished text."""
         if isinstance(outcome, Exception):
-            self.pill.show_message("Smart Write failed. Details are in the log.", "error", 5)
+            self.pill.show_message("Smart Dictate failed. Details are in the log.", "error", 5)
             return
         if outcome.error is not None:
             if outcome.error.code == "cancelled":
@@ -1330,7 +1330,7 @@ class Controller(QObject):
             self.pill.show_message("Didn't catch that. Hold the keys and say what to write.", "info", 3)
             return
         instruction = outcome.text.strip()
-        self.pill.show_working("Smart Write…", f"“{instruction[:120]}”")
+        self.pill.show_working("Smart Dictate…", f"“{instruction[:120]}”")
         client = self.client
         name = (self.settings.first_name or "").strip()
 
@@ -1345,7 +1345,7 @@ class Controller(QObject):
             self._error_message(result)
             return
         if isinstance(result, Exception) or not str(result or "").strip():
-            self.pill.show_message("Smart Write couldn't write that. Try saying it another way.", "error", 4)
+            self.pill.show_message("Smart Dictate couldn't write that. Try saying it another way.", "error", 4)
             return
         text = str(result).strip()
         if getattr(outcome, "smart_inserted", False):
@@ -2920,7 +2920,7 @@ class Controller(QObject):
         if entry.kind == "smart":
             # The recording is the spoken instruction; transcribing it again would replace
             # the written text with the instruction.
-            self.pill.show_message("Smart Write entries can't be retranscribed. Play the recording to hear what you asked.",
+            self.pill.show_message("Smart Dictate entries can't be retranscribed. Play the recording to hear what you asked.",
                                    "info", 3)
             return
         path = entry.audio_path()

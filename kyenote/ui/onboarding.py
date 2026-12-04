@@ -600,7 +600,7 @@ class OnboardingWindow(QWidget):
             # Final build (Rohith): each card explains how it works instead of "Try saying" lines.
             self._feature_card("dictate", "mic", "Dictate", "Hold, speak, let go", FEATURE_HOW["dictate"]),
             self._feature_card("edit", "sparkles", "Voice Edit", "Hold and say the change", FEATURE_HOW["edit"]),
-            self._feature_card("smart", "doc", "Smart Write", "Hold and say what you want to write",
+            self._feature_card("smart", "doc", "Smart Dictate", "Hold and say what you want to write",
                                FEATURE_HOW["smart"]),
         ]
         widest = max(card.minimumSizeHint().width() for card in self.feature_cards)
@@ -644,7 +644,7 @@ class OnboardingWindow(QWidget):
         hold_dictate.held.connect(self._hold_dictate)
         hold_edit = w.HoldButton("Hold to edit")
         hold_edit.held.connect(self._hold_edit)
-        hold_smart = w.HoldButton("Hold to Smart Write")
+        hold_smart = w.HoldButton("Hold to Smart Dictate")
         hold_smart.held.connect(self._hold_smart)
         self.try_holds = {"dictate": hold_dictate, "edit": hold_edit, "smart": hold_smart}
         trybox.addSpacing(3)

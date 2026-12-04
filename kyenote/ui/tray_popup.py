@@ -33,7 +33,7 @@ TRAY_READ_OPTIONS = (
 )
 
 
-OFFLINE_TEXT = ("Internet is off. Kyenote is offline: Voice Edit, Smart Write and Sarvam voices "
+OFFLINE_TEXT = ("Internet is off. Kyenote is offline: Voice Edit, Smart Dictate and Sarvam voices "
                 "need a connection.")
 
 

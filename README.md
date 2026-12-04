@@ -71,7 +71,7 @@ still work for scripts.
 |---|---|
 | Dictate (hold, release to paste) | **Ctrl + Win** |
 | Voice Edit (hold, speak an instruction) | **Alt + Win** |
-| Smart Write (hold, say what to write) | **Ctrl + Alt + Win** |
+| Smart Dictate (hold, say what to write) | **Ctrl + Alt + Win** |
 | Read Aloud chooser (1 read selected text, 2 read a screen area, 3 summarize and read selected text, 4 summarize and read a screen area; Esc or ✕ closes) | **Shift + Alt + Win** |
 | Pause or resume shortcuts | **Alt + Shift + P** |
 | Cancel / stop | **Esc** |

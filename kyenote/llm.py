@@ -229,7 +229,7 @@ def smart_write(client: SarvamClient, instruction: str, name: str = "") -> str:
     )
     text = strip_wrapping(result.content)
     if not text.strip():
-        raise SarvamError("protocol", "Smart Write came back empty.")
+        raise SarvamError("protocol", "Smart Dictate came back empty.")
     return text
 
 

@@ -796,7 +796,7 @@ class MainWindow(QWidget):
             "Incognito Mode", "On: nothing is saved to History or left on the clipboard.")
         self.home_incognito_toggle.setObjectName("homeIncognitoToggle")
         self.home_incognito_toggle.setToolTip(
-            "Dictate, Voice Edit, Smart Write and Read Aloud still work, but nothing is kept in History, "
+            "Dictate, Voice Edit, Smart Dictate and Read Aloud still work, but nothing is kept in History, "
             "as a recording, on Kyenote's Clipboard page or on the clipboard.")
         self.home_keys_toggle.setChecked(not bool(self.settings.paused))
         self.home_orb_toggle.setChecked(bool(getattr(self.settings, "show_bar", True)))
@@ -863,7 +863,7 @@ class MainWindow(QWidget):
         s = self.settings
         page, lay = self._page(
             "Dictation",
-            "Dictate, Voice Edit and Smart Write. Hold a shortcut, talk, and let go. "
+            "Dictate, Voice Edit and Smart Dictate. Hold a shortcut, talk, and let go. "
             "The words appear in the field you were in.")
         overview, langstyle = self._tabbed(lay, "dictation", ["Overview", "Language and style"])
 
@@ -910,7 +910,7 @@ class MainWindow(QWidget):
         self.dictate_test.setObjectName("dictationTryBox")
         self.dictate_test.setPlaceholderText(
             "Try it here: say “Let's meet tomorrow at 4 pm”, select it and say “make it more formal”, "
-            "or hold Smart Write and say “write a thank-you note to my team”.")
+            "or hold Smart Dictate and say “write a thank-you note to my team”.")
         self.dictate_test.setMinimumHeight(60)
         # Fill the card's spare height, never push the page into scrolling (UI2 one screen).
         self.dictate_test.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Ignored)
@@ -919,13 +919,13 @@ class MainWindow(QWidget):
         try_card = self._card("Try it", "flask", spacing=8, right=self.edit_swap)
         try_card.body.addWidget(w.muted(
             "One box for all three. Click in it and hold a shortcut (or a button): dictate, select text and "
-            "say how to change it, or ask Smart Write to write something. Nothing is sent until you hold.", 12))
+            "say how to change it, or ask Smart Dictate to write something. Nothing is sent until you hold.", 12))
         try_card.body.addWidget(self.dictate_test, 1)
         hold = w.HoldButton("Hold to talk")
         hold.held.connect(lambda down: self._hold_into(self.dictate_test, down))
         edit_hold = w.HoldButton("Hold to say your edit")
         edit_hold.held.connect(self._hold_edit_test)
-        smart_hold = w.HoldButton("Hold to Smart Write")
+        smart_hold = w.HoldButton("Hold to Smart Dictate")
         smart_hold.held.connect(self._hold_smart_test)
         for btn, icon in ((hold, "mic"), (edit_hold, "sparkles"), (smart_hold, "doc")):
             self._button_icon(btn, icon)
@@ -1125,7 +1125,7 @@ class MainWindow(QWidget):
         self.smart_toggle.setFont(t.sans(12, "medium"))
         self.smart_toggle.setChecked(bool(getattr(s, "smart_write", True)))
         self.smart_toggle.toggled.connect(self._smart_toggled)
-        card = self._mode_card("Smart Write", "Hold to Smart Write", "doc", extra=self.smart_toggle)
+        card = self._mode_card("Smart Dictate", "Hold to Smart Dictate", "doc", extra=self.smart_toggle)
         badge = QLabel("NEW")
         badge.setObjectName("tagNew")
         badge.setFont(t.sans(9, "bold"))
@@ -3649,7 +3649,7 @@ class MainWindow(QWidget):
         self.cleanup_box.toggled.connect(lambda on: self._set("sarvam_cleanup", bool(on)))
         self._settings_row(lay_, self.cleanup_box)
         self._sub(lay_, "Done sound",
-                  "A very quiet tick after Dictate, Voice Edit or Smart Write has written your text.")
+                  "A very quiet tick after Dictate, Voice Edit or Smart Dictate has written your text.")
         self.done_sound_box = w.Toggle("Play a sound when dictation is written")
         self.done_sound_box.set_right_switch(True)
         self.done_sound_box.setChecked(bool(getattr(s, "done_sound", True)))
@@ -3660,7 +3660,7 @@ class MainWindow(QWidget):
         from kyenote import offline as offline_mod
         lay_ = self._settings_card(right, "Offline models", "cpu",
                                    "Used only when there's no internet. Sarvam stays the default online. "
-                                   "Voice Edit and Smart Write always need the internet.")
+                                   "Voice Edit and Smart Dictate always need the internet.")
         self.model_rows = getattr(self, "model_rows", {})
         self._sub(lay_, "Dictation model",
                   "Pick one. Once a model is downloaded the others are greyed out; use ⋮ → Switch to this to change.")

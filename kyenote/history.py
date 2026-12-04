@@ -21,7 +21,7 @@ KIND_LABELS = {
     "dictation": "Dictation",
     "edit": "Voice edit",
     "dictation_edit": "Dictation + Voice edit",
-    "smart": "Smart Write",
+    "smart": "Smart Dictate",
     "read": "Read aloud",
     "summary": "Read aloud",
 }

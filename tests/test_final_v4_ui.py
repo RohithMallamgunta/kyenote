@@ -178,9 +178,9 @@ def test_every_hold_button_has_a_clear_next_to_it(m, ob):
             assert "Clear" in [b.text() for b in after], hold.text()
             continue
         assert after and after[0].text() == "Clear", hold.text()
-    # Setup: Hold to dictate, Hold to edit, Hold to Smart Write, then one Clear.
+    # Setup: Hold to dictate, Hold to edit, Hold to Smart Dictate, then one Clear.
     row = _row_buttons_after(ob.try_holds["dictate"])
-    assert [b.text() for b in row[:3]] == ["Hold to edit", "Hold to Smart Write", "Clear"]
+    assert [b.text() for b in row[:3]] == ["Hold to edit", "Hold to Smart Dictate", "Clear"]
 
 
 def test_clear_empties_only_that_box_and_never_saved_data(c, m, ob):
@@ -238,14 +238,14 @@ def test_hold_button_uses_the_filled_white_text_style():
 def test_setup_has_a_smart_write_step_with_shortcut_and_practice(c, ob):
     # v5: Smart Write is introduced on the one Dictation step, with Dictate and Voice Edit.
     from kyenote.ui.onboarding import DICTATION, STEPS
-    assert "Smart Write" not in STEPS and "Voice Edit" not in STEPS
+    assert "Smart Dictate" not in STEPS and "Voice Edit" not in STEPS
     ob.first_name.setText("Ada")
     ob._name_changed()
     ob.go(DICTATION)
     assert ob.stack.currentIndex() == DICTATION
     page = ob.stack.currentWidget()
     holds = page.findChildren(w.HoldButton)
-    assert [h.text() for h in holds] == ["Hold to dictate", "Hold to edit", "Hold to Smart Write"]
+    assert [h.text() for h in holds] == ["Hold to dictate", "Hold to edit", "Hold to Smart Dictate"]
     rows = ob._cap_rows["smart"]
     assert rows and list(rows[0].caps._keys) == c.settings.hotkeys["smart"] == ["ctrl", "alt", "win"]
     assert len(rows) == 1 and page.isAncestorOf(rows[0])
@@ -257,7 +257,7 @@ def test_setup_smart_hold_routes_to_smart_write(c, ob, monkeypatch):
     monkeypatch.setattr(c, "_start_hold", lambda kind: calls.append(("start", kind)))
     monkeypatch.setattr(c, "_stop_hold", lambda kind: calls.append(("stop", kind)))
     hold = ob.findChildren(w.HoldButton, None)
-    smart = [h for h in hold if h.text() == "Hold to Smart Write"][0]
+    smart = [h for h in hold if h.text() == "Hold to Smart Dictate"][0]
     smart.pressed.emit()
     smart.released.emit()
     assert calls == [("arm", "smart"), ("start", "smart"), ("stop", "smart")]
@@ -270,7 +270,7 @@ def test_smart_hold_with_smart_write_off_does_nothing_but_explain(c, ob, monkeyp
     c._screen_hold("smart", True)
     c._screen_hold("smart", False)
     assert calls == []
-    assert "Smart Write is off" in c.pill.text.text()
+    assert "Smart Dictate is off" in c.pill.text.text()
 
 
 def test_setup_shortcut_change_updates_both_rows(c, ob):

@@ -40,7 +40,7 @@ DEFAULT_HOTKEYS: dict[str, list[str]] = {
 HOTKEY_LABELS = {
     "dictate": "Dictate (hold)",
     "edit": "Voice Edit (hold)",
-    "smart": "Smart Write (hold)",
+    "smart": "Smart Dictate (hold)",
     "chooser": "Read Aloud chooser",
     "pause": "Pause or resume shortcuts",
 }

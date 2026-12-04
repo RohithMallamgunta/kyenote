@@ -124,7 +124,7 @@ def test_dictation_step_has_one_shared_try_box_for_three_features(c, ob, monkeyp
     from PySide6.QtWidgets import QPlainTextEdit
     assert len(page.findChildren(QPlainTextEdit)) == 1
     holds = [h.text() for h in page.findChildren(w.HoldButton)]
-    assert holds == ["Hold to dictate", "Hold to edit", "Hold to Smart Write"]
+    assert holds == ["Hold to dictate", "Hold to edit", "Hold to Smart Dictate"]
     for action in ("dictate", "edit", "smart"):
         assert page.isAncestorOf(ob._cap_rows[action][0])
     calls = []
@@ -563,7 +563,7 @@ def test_sidebar_has_one_dictation_page_for_dictate_voice_edit_and_smart_write(m
     from PySide6.QtWidgets import QPlainTextEdit
     assert len(inner.findChildren(QPlainTextEdit)) == 1
     assert [m.try_holds[k].text() for k in ("dictate", "edit", "smart")] == [
-        "Hold to talk", "Hold to say your edit", "Hold to Smart Write"]
+        "Hold to talk", "Hold to say your edit", "Hold to Smart Dictate"]
 
 
 def test_old_voice_edit_links_open_the_dictation_page(m):

@@ -47,7 +47,7 @@ def test_clash_blocks_save():
 
 def test_qt_key_fallback_when_no_hook():
     qapp()
-    dlg = ShortcutDialog(None, "smart", "Smart Write", DEFAULT_HOTKEYS["smart"], DEFAULT_HOTKEYS, None, None)
+    dlg = ShortcutDialog(None, "smart", "Smart Dictate", DEFAULT_HOTKEYS["smart"], DEFAULT_HOTKEYS, None, None)
     assert dlg._qt_capture
     for key in (Qt.Key.Key_Shift, Qt.Key.Key_Alt, Qt.Key.Key_J):
         QApplication.sendEvent(dlg, QKeyEvent(QEvent.Type.KeyPress, key, Qt.KeyboardModifier.NoModifier))

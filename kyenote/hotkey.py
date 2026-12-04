@@ -300,7 +300,7 @@ def describe(keys) -> str:
 
 ACTION_NAMES = {
     "dictate": "Dictate", "edit": "Voice Edit", "chooser": "the Read Aloud chooser",
-    "pause": "Pause shortcuts", "smart": "Smart Write",
+    "pause": "Pause shortcuts", "smart": "Smart Dictate",
 }
 
 # Shortcuts people use every day in Windows and in most apps. Kyenote swallows its

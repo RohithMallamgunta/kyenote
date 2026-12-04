@@ -42,7 +42,7 @@ ENTRY_INFO = "entry.469444386"       # Q3: version + OS only (scrubbed)
 AREAS = (
     "Dictation",
     "Voice Edit",
-    "Smart Write",
+    "Smart Dictate",
     "Read Aloud",
     "Mouse Orb",
     "Transformers (Snippets & Magic Words)",

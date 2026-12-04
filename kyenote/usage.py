@@ -15,7 +15,7 @@ from typing import Callable, Iterator
 FEATURES = {
     "dictation": "Dictation",
     "cleanup": "Sarvam clean-up",
-    "smart": "Smart Write",
+    "smart": "Smart Dictate",
     "edit": "Voice Edit",
     "read": "Read Aloud",
     "transformers": "Transformers",
