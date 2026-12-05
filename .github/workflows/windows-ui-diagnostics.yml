@@ -37,11 +37,30 @@ jobs:
           path: diagnostics
           if-no-files-found: error
       - name: Reproduce the complete Windows UI suite
-        timeout-minutes: 3
-        shell: pwsh
+        timeout-minutes: 4
+        shell: python {0}
         run: |
-          python -m pytest -vv --setup-show --timeout=45 -o faulthandler_timeout=25 --junitxml=diagnostics/ui-results.xml 2>&1 | Tee-Object -FilePath diagnostics/pytest-ui.log
-          exit $LASTEXITCODE
+          import pathlib, subprocess, sys
+          child = (
+              "import ctypes; ctypes.windll.kernel32.SetErrorMode(3); "
+              "import faulthandler; faulthandler.enable(); "
+              "faulthandler.dump_traceback_later(90, exit=True); "
+              "import pytest; raise SystemExit(pytest.main())"
+          )
+          log = pathlib.Path("diagnostics/pytest-ui.log")
+          with log.open("w", encoding="utf-8") as output:
+              try:
+                  result = subprocess.run(
+                      [sys.executable, "-u", "-c", child, "-vv", "--setup-show",
+                       "--timeout=45", "-o", "faulthandler_timeout=25",
+                       "--junitxml=diagnostics/ui-results.xml"],
+                      stdout=output, stderr=subprocess.STDOUT, timeout=120,
+                  )
+                  code = result.returncode
+              except subprocess.TimeoutExpired:
+                  code = 124
+          print(log.read_text(encoding="utf-8", errors="replace"))
+          raise SystemExit(code)
       - name: Save diagnostic logs
         if: always()
         uses: actions/upload-artifact@v4
