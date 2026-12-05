@@ -22,6 +22,9 @@ jobs:
               47518360617: "54e60c9d2aa410990c886d2feb26fc527ded18ab",
               47518631198: "2493cb553041308912ddfb029de8f0339553e9e9",
               47519071275: "ccd89212ded14ab82e6fde2cec98a06fad63b91f",
+              47519678302: "b06e38586f3bff3cae4089e7a2beb1c9377be4a1",
+              47520327664: "29ace0f3abe740fb75d23e1429eb5d6aa12a7566",
+              47520679021: "601d908482532f31a3ef908b4667968bfa1c4abb",
               47519455076: "32aef5eaca946f807f79ab0cd539bfd885aaff53",
           }
           base = "https://api.github.com/repos/" + os.environ["GH_REPOSITORY"]
@@ -31,7 +34,8 @@ jobs:
               url = base + "/actions/runs/" + str(run_id)
               with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=20) as response:
                   run = json.load(response)
-              assert run["head_branch"] == "codex/fix-windows-ui-tests"
+              expected_branch = "codex/ui-tests-by-module-20261205" if run_id == 47520679021 else "codex/fix-windows-ui-tests"
+              assert run["head_branch"] == expected_branch
               assert run["head_sha"] == expected_sha
               if run["status"] == "completed":
                   print(run_id, "already completed", run["conclusion"])
