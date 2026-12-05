@@ -47,6 +47,7 @@ class DictationOutcome:
     sample_rate: int = RATE
     corrections: int = 0
     cleaned_by_sarvam: bool = False  # the optional Settings clean-up ran and was used
+    recording_seconds: float = 0.0  # full capture, before silence trimming; used for speaking speed
 
 
 class DictationSession:
@@ -143,11 +144,13 @@ class DictationSession:
         """Blocking: run it off the UI thread."""
         t_release = time.perf_counter()
         pcm = self.recorder.stop()
+        recording_seconds = len(pcm) / (RATE * 2)
         result_audio = analyse(pcm, enabled=self.silence_skip)
         if self.silence_skip:
             pcm = result_audio.pcm
         seconds = len(pcm) / (RATE * 2)
-        outcome = DictationOutcome(seconds=seconds, timings={}, pcm=pcm, sample_rate=RATE)
+        outcome = DictationOutcome(seconds=seconds, timings={}, pcm=pcm, sample_rate=RATE,
+                                   recording_seconds=recording_seconds)
         if self._cancelled:
             outcome.empty = True
             return outcome

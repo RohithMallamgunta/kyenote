@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import datetime as _dt
+import math
 
 TYPING_WPM = 40.0
 
@@ -19,6 +20,27 @@ RATE_VISION_PER_PAGE = 0.50
 
 def word_count(text: str) -> int:
     return len([w for w in text.split() if w])
+
+
+def record_speech(settings, outcome) -> None:
+    """Count spoken words against the same take's untrimmed recording duration.
+
+    Output totals include AI drafts and snippet expansions, so they cannot measure
+    speaking speed. Missing transcripts or durations contribute neither counter.
+    """
+    words = word_count(getattr(outcome, "raw", "") or "")
+    seconds = getattr(outcome, "recording_seconds", 0.0) or 0.0
+    if not words or not math.isfinite(seconds) or seconds <= 0:
+        return
+    settings.stats_spoken_words += words
+    settings.stats_spoken_seconds += seconds
+
+
+def speaking_wpm(words: int, seconds: float) -> float:
+    """Duration-weighted speaking speed; never include time between takes."""
+    if words <= 0 or not math.isfinite(seconds) or seconds <= 0:
+        return 0.0
+    return words * 60.0 / seconds
 
 
 def time_saved_seconds(words: int, dictation_seconds: float, wpm: float = TYPING_WPM) -> float:

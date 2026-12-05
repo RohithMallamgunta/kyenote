@@ -98,6 +98,9 @@ class Settings:
     # Stats and usage estimate (local counters, not Sarvam's billing)
     stats_words: int = 0
     stats_dictation_seconds: float = 0.0
+    # Speaking speed starts fresh: older output counters include AI drafts and expansions.
+    stats_spoken_words: int = 0
+    stats_spoken_seconds: float = 0.0
     stats_days: list[str] = field(default_factory=list)
     usage_audio_seconds: float = 0.0
     usage_tts_chars_v4: int = 0
