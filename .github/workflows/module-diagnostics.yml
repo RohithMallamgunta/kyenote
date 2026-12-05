@@ -4,6 +4,10 @@ on:
     branches: [codex/ui-tests-by-module-20261205]
 permissions:
   contents: read
+env:
+  POWERSHELL_TELEMETRY_OPTOUT: "1"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+
 jobs:
   tests:
     runs-on: windows-latest

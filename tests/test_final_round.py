@@ -181,7 +181,9 @@ def test_hotkey_fire_ignores_removed_actions(c, monkeypatch):
 
 
 # ------------------------------------------------------------------ E / N: Read Aloud chooser
-def test_chooser_has_four_options_keys_and_close(c):
+def test_chooser_has_four_options_keys_and_close(c, monkeypatch):
+    routed = []
+    monkeypatch.setattr(c, "run_read_option", routed.append)
     ch = c.chooser
     assert [v for v, _k, _t in ch.OPTIONS] == ["selection", "area", "summary_selection", "summary_area"]
     assert [t for _v, _k, t in ch.OPTIONS] == [
@@ -192,6 +194,7 @@ def test_chooser_has_four_options_keys_and_close(c):
     for key in "1234":
         assert ch.key(key)
     assert got == ["selection", "area", "summary_selection", "summary_area"]
+    assert routed == got
     assert ch.close_btn.text() == "✕"
     ch.popup()
     c.hotkeys.modal = lambda name: True
@@ -203,12 +206,16 @@ def test_chooser_has_four_options_keys_and_close(c):
     assert "1, 2, 3 or 4" in ch.hint.text()
 
 
-def test_open_chooser_modal_accepts_1_to_4(c):
+def test_open_chooser_modal_accepts_1_to_4(c, monkeypatch):
+    routed = []
+    monkeypatch.setattr(c, "run_read_option", routed.append)
     c.open_chooser()
     modal = c.hotkeys.modal
     assert modal is not None
     for key in ("1", "2", "3", "4", "esc"):
         assert modal(key)
+        QApplication.processEvents()
+    assert routed == ["selection", "area", "summary_selection", "summary_area"]
     assert not modal("5")
     c.chooser.hide()
 
