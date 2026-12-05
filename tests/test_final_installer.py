@@ -78,7 +78,11 @@ def test_powershell_scripts_parse():
     for path in (GUI, SHORTCUTS, ROOT / "scripts" / "uninstall_gui.ps1"):
         cmd = ("$t=$null;$e=$null;[void][System.Management.Automation.Language.Parser]::ParseFile("
                f"'{path}',[ref]$t,[ref]$e); $e.Count")
-        out = subprocess.run([pwsh, "-NoProfile", "-Command", cmd], capture_output=True, text=True, timeout=60)
+        out = subprocess.run(
+            [pwsh, "-NoProfile", "-NonInteractive", "-Command", cmd],
+            stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=20,
+        )
+        assert out.returncode == 0, (path.name, out.stdout, out.stderr)
         assert out.stdout.strip().splitlines()[-1] == "0", (path.name, out.stdout, out.stderr)
 
 

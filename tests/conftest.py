@@ -22,6 +22,26 @@ def qt_application():
 
 
 @pytest.fixture(autouse=True)
+def simulated_keyboard(monkeypatch):
+    """Exercise shortcut logic without installing global OS hooks or sending keys.
+
+    Individual shortcut tests can still replace these boundaries with their own
+    fakes. Keep the real hook implementation on the class for its source checks.
+    """
+    from kyenote import hotkey
+
+    original_init = hotkey.HotkeyService.__init__
+
+    def simulated_init(service, *args, **kwargs):
+        original_init(service, *args, **kwargs)
+        service._win_loop = lambda: None
+
+    monkeypatch.setattr(hotkey.HotkeyService, "__init__", simulated_init)
+    monkeypatch.setattr(hotkey, "_inject_dummy", lambda: None)
+    monkeypatch.setattr(hotkey, "_inject_mask_release", lambda _vk: None)
+
+
+@pytest.fixture(autouse=True)
 def qt_objects(qt_application, monkeypatch):
     """Retain controllers and release their Qt objects on the test's GUI thread.
 
