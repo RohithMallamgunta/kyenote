@@ -8,7 +8,7 @@ permissions:
 jobs:
   reproduce:
     runs-on: windows-latest
-    timeout-minutes: 8
+    timeout-minutes: 10
     env:
       PYTHONUNBUFFERED: "1"
       PYTHONIOENCODING: utf-8
@@ -29,12 +29,16 @@ jobs:
           import ctypes, faulthandler, pytest
           ctypes.windll.kernel32.SetErrorMode(3)
           faulthandler.enable()
-          faulthandler.dump_traceback_later(25, exit=True)
-          raise SystemExit(pytest.main(["-vv", "--setup-show", "--capture=no", "--junitxml=diagnostics/ui-results.xml"]))
+          faulthandler.dump_traceback_later(30, repeat=True)
+          from pathlib import Path
+          result = pytest.main(["-vv", "--setup-show", "--capture=no", "--timeout=60", "-o", "faulthandler_timeout=30", "--junitxml=diagnostics/ui-results.xml"])
+          Path("diagnostics/result.txt").write_text(str(result))
+          faulthandler.cancel_dump_traceback_later()
+          raise SystemExit(result)
           '@ | Set-Content diagnostics/trace.py -Encoding utf8
           $testProcess = Start-Process -FilePath (Get-Command python).Source -ArgumentList "-u", "diagnostics/trace.py" -WindowStyle Hidden -PassThru -RedirectStandardOutput diagnostics/stdout.log -RedirectStandardError diagnostics/stderr.log
           $testProcess.Id | Set-Content diagnostics/pid.txt
-          $testProcess.WaitForExit(45000) | Out-Null
+          $testProcess.WaitForExit(240000) | Out-Null
           Get-Content diagnostics/stdout.log -Tail 50
           Get-Content diagnostics/stderr.log -Tail 100
       - name: Preserve trace before stopping native process
