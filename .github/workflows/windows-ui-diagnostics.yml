@@ -1,0 +1,53 @@
+name: Windows UI diagnostics
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [codex/fix-windows-ui-tests]
+
+permissions:
+  contents: read
+
+jobs:
+  reproduce:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    env:
+      PYTHONUNBUFFERED: "1"
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install test dependencies
+        run: python -m pip install -r requirements-dev.txt pytest-timeout
+      - name: Prepare reproducible source and offline test tools
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force diagnostics/wheels | Out-Null
+          python -m pip download --only-binary=:all: --dest diagnostics/wheels pytest pytest-timeout pyflakes
+          python -c "import subprocess,zipfile; files=subprocess.check_output(['git','ls-files','-z']).decode().split('\0'); z=zipfile.ZipFile('diagnostics/source.zip','w',zipfile.ZIP_DEFLATED); [z.write(p,p) for p in files if p]; z.close()"
+      - name: Save the reproduction source and tools
+        uses: actions/upload-artifact@v4
+        with:
+          name: kyenote-ui-bootstrap
+          path: diagnostics
+          if-no-files-found: error
+      - name: Reproduce the first failing UI module
+        timeout-minutes: 3
+        shell: pwsh
+        run: |
+          python -m pytest tests/test_beta_round.py -vv --setup-show --timeout=45 -o faulthandler_timeout=25 --junitxml=diagnostics/ui-results.xml 2>&1 | Tee-Object -FilePath diagnostics/pytest-ui.log
+          exit $LASTEXITCODE
+      - name: Save diagnostic logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kyenote-ui-diagnostic-logs
+          path: |
+            diagnostics/pytest-ui.log
+            diagnostics/ui-results.xml
+          if-no-files-found: warn
