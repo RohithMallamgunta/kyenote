@@ -14,6 +14,10 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 @pytest.fixture(scope="session", autouse=True)
 def qt_application():
     """Keep the one QApplication alive until all Qt tests have finished."""
+    if sys.platform == "win32":
+        import ctypes
+        # Native failures must produce a failed test run, never a hidden Windows dialog.
+        ctypes.windll.kernel32.SetErrorMode(3)
     from PySide6.QtWidgets import QApplication
 
     application = QApplication.instance() or QApplication([])
