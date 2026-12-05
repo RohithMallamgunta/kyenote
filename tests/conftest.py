@@ -58,8 +58,18 @@ def qt_objects(qt_application, monkeypatch):
     from PySide6.QtCore import QCoreApplication, QEvent, QTimer
     from PySide6.QtWidgets import QApplication
     from shiboken6 import isValid
-    from kyenote.app import Controller
+    from kyenote import app as app_module
+    Controller = app_module.Controller
 
+    workers = []
+    original_run_in_thread = app_module.run_in_thread
+
+    def tracked_run_in_thread(work, done):
+        thread = original_run_in_thread(work, done)
+        workers.append(thread)
+        return thread
+
+    monkeypatch.setattr(app_module, "run_in_thread", tracked_run_in_thread)
     controllers = []
     original_init = Controller.__init__
 
@@ -87,6 +97,11 @@ def qt_objects(qt_application, monkeypatch):
         if thread is not None:
             thread.join(timeout=2)
             assert not thread.is_alive(), "The keyboard hook did not stop after its UI test"
+    # A callback must finish emitting its Qt signal before its receiver is deleted.
+    for worker in workers:
+        worker.join(timeout=10)
+        assert not worker.is_alive(), "A background UI task did not finish after its test"
+    for controller in controllers:
         client = getattr(controller, "client", None)
         if client is not None:
             client.close()
