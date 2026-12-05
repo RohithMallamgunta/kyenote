@@ -25,7 +25,19 @@ jobs:
         run: python -m pip install --upgrade pip && python -m pip install -r requirements-dev.txt "faster-whisper>=1.0" "piper-tts>=1.2"
       - name: Focused WPM and dictation checks
         timeout-minutes: 3
-        run: python -m pytest -q tests/test_insights_speed.py tests/test_core.py tests/test_dictation.py tests/test_silence.py
+        run: python -m pytest -q tests/test_insights_speed.py tests/test_core.py tests/test_dictation.py tests/test_silence.py tests/test_winstart_registry.py
+      - name: Verify startup options on a clean Windows profile
+        shell: pwsh
+        env:
+          KYENOTE_DATA_DIR: ${{ runner.temp }}/kyenote-source-smoke
+        run: |
+          Write-Host ('Run key exists before test: ' + (Test-Path -LiteralPath 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'))
+          python -m kyenote --startup off
+          if ($LASTEXITCODE -ne 0) { throw 'Disabling startup failed' }
+          python -m kyenote --startup on
+          if ($LASTEXITCODE -ne 0) { throw 'Enabling startup failed' }
+          python -m kyenote --startup off
+          if ($LASTEXITCODE -ne 0) { throw 'Clearing startup failed' }
       - name: Check Windows imports
         run: python -c "import kyenote.win.uia, kyenote.win.ocr, kyenote.win.focus, kyenote.win.edit_control, kyenote.win.input, kyenote.app; print('imports ok')"
       - name: Build the packaged app
@@ -40,12 +52,14 @@ jobs:
           KYENOTE_DATA_DIR: ${{ runner.temp }}/kyenote-package-smoke
         run: |
           $packagedExe = (Resolve-Path -LiteralPath 'dist/Kyenote/Kyenote.exe').Path
-          $packagedProcess = Start-Process -FilePath $packagedExe -ArgumentList '--startup', 'off' -WorkingDirectory (Split-Path -Parent $packagedExe) -WindowStyle Hidden -PassThru
+          $packagedProcess = Start-Process -FilePath $packagedExe -ArgumentList '--startup', 'off' -WorkingDirectory (Split-Path -Parent $packagedExe) -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $env:RUNNER_TEMP 'packaged-stdout.txt') -RedirectStandardError (Join-Path $env:RUNNER_TEMP 'packaged-stderr.txt')
           if (-not $packagedProcess.WaitForExit(30000)) {
             $packagedProcess.Kill()
             throw 'The packaged app did not finish its startup check'
           }
           if ($packagedProcess.ExitCode -ne 0) {
+            Get-Content -LiteralPath (Join-Path $env:RUNNER_TEMP 'packaged-stdout.txt') -ErrorAction SilentlyContinue
+            Get-Content -LiteralPath (Join-Path $env:RUNNER_TEMP 'packaged-stderr.txt') -ErrorAction SilentlyContinue
             throw ('Packaged app startup failed: ' + $packagedProcess.ExitCode)
           }
           $installerPath = (Resolve-Path -LiteralPath 'Kyenote-Setup.exe').Path

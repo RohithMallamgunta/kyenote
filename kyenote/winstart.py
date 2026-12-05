@@ -28,10 +28,16 @@ def apply_start_with_windows(enabled: bool, command: str | None = None) -> str:
         return "Kyenote will not start with Windows."
     import winreg
 
-    with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN_KEY, 0, winreg.KEY_SET_VALUE) as key:
-        if enabled:
+    if enabled:
+        # A clean Windows profile may not have a Run key yet.
+        with winreg.CreateKeyEx(winreg.HKEY_CURRENT_USER, RUN_KEY, 0, winreg.KEY_SET_VALUE) as key:
             winreg.SetValueEx(key, RUN_NAME, 0, winreg.REG_SZ, command)
             return "Kyenote will start when you sign in."
+    try:
+        key = winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN_KEY, 0, winreg.KEY_SET_VALUE)
+    except FileNotFoundError:
+        return "Kyenote will not start when you sign in."
+    with key:
         try:
             winreg.DeleteValue(key, RUN_NAME)
         except FileNotFoundError:
