@@ -1,0 +1,178 @@
+name: Windows module diagnostics
+on:
+  push:
+    branches: [codex/ui-tests-by-module-20261205]
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: python -m pip install -r requirements-dev.txt
+      - name: Prepare reports
+        run: New-Item -ItemType Directory -Force test-results
+      - name: tests/test_beta_round.py
+        timeout-minutes: 2
+        run: python -m pytest tests/test_beta_round.py -v --junitxml=test-results/test_beta_round.py.xml
+      - name: tests/test_charts.py
+        timeout-minutes: 2
+        run: python -m pytest tests/test_charts.py -v --junitxml=test-results/test_charts.py.xml
+      - name: tests/test_client.py
+        timeout-minutes: 2
+        run: python -m pytest tests/test_client.py -v --junitxml=test-results/test_client.py.xml
+      - name: tests/test_clock.py
+        timeout-minutes: 2
+        run: python -m pytest tests/test_clock.py -v --junitxml=test-results/test_clock.py.xml
+      - name: tests/test_core.py
+        timeout-minutes: 2
+        run: python -m pytest tests/test_core.py -v --junitxml=test-results/test_core.py.xml
+      - name: tests/test_custom_transformers.py
+        timeout-minutes: 2
+        run: python -m pytest tests/test_custom_transformers.py -v --junitxml=test-results/test_custom_transformers.py.xml
+      - name: tests/test_dictation.py
+        timeout-minutes: 2
+        run: python -m pytest tests/test_dictation.py -v --junitxml=test-results/test_dictation.py.xml
+      - name: tests/test_dictionary.py
+        timeout-minutes: 2
+        run: python -m pytest tests/test_dictionary.py -v --junitxml=test-results/test_dictionary.py.xml
+      - name: tests/test_emoji.py
+        timeout-minutes: 2
+        run: python -m pytest tests/test_emoji.py -v --junitxml=test-results/test_emoji.py.xml
+      - name: tests/test_fields.py
+        timeout-minutes: 2
+        run: python -m pytest tests/test_fields.py -v --junitxml=test-results/test_fields.py.xml
+      - name: tests/test_final_fixes.py
+        timeout-minutes: 2
+        run: python -m pytest tests/test_final_fixes.py -v --junitxml=test-results/test_final_fixes.py.xml
+      - name: tests/test_final_installer.py
+        timeout-minutes: 2
+        run: python -m pytest tests/test_final_installer.py -v --junitxml=test-results/test_final_installer.py.xml
+      - name: tests/test_final_round.py
+        timeout-minutes: 2
+        run: python -m pytest tests/test_final_round.py -v --junitxml=test-results/test_final_round.py.xml
+      - name: tests/test_final_v4_ui.py
+        timeout-minutes: 2
+        run: python -m pytest tests/test_final_v4_ui.py -v --junitxml=test-results/test_final_v4_ui.py.xml
+      - name: tests/test_fix_round_paste_mention.py
+        timeout-minutes: 2
+        run: python -m pytest tests/test_fix_round_paste_mention.py -v --junitxml=test-results/test_fix_round_paste_mention.py.xml
+      - name: tests/test_frozen_build.py
+        timeout-minutes: 2
+        run: python -m pytest tests/test_frozen_build.py -v --junitxml=test-results/test_frozen_build.py.xml
+      - name: tests/test_functionality_sweep.py
+        timeout-minutes: 2
+        run: python -m pytest tests/test_functionality_sweep.py -v --junitxml=test-results/test_functionality_sweep.py.xml
+      - name: tests/test_greeting.py
+        timeout-minutes: 2
+        run: python -m pytest tests/test_greeting.py -v --junitxml=test-results/test_greeting.py.xml
+      - name: tests/test_home_bulbul_notice.py
+        timeout-minutes: 2
+        run: python -m pytest tests/test_home_bulbul_notice.py -v --junitxml=test-results/test_home_bulbul_notice.py.xml
+      - name: tests/test_hotkey.py
+        timeout-minutes: 2
+        run: python -m pytest tests/test_hotkey.py -v --junitxml=test-results/test_hotkey.py.xml
+      - name: tests/test_hotkey_mask.py
+        timeout-minutes: 2
+        run: python -m pytest tests/test_hotkey_mask.py -v --junitxml=test-results/test_hotkey_mask.py.xml
+      - name: tests/test_icons.py
+        timeout-minutes: 2
+        run: python -m pytest tests/test_icons.py -v --junitxml=test-results/test_icons.py.xml
+      - name: tests/test_insights_speed.py
+        timeout-minutes: 2
+        run: python -m pytest tests/test_insights_speed.py -v --junitxml=test-results/test_insights_speed.py.xml
+      - name: tests/test_install_progress.py
+        timeout-minutes: 2
+        run: python -m pytest tests/test_install_progress.py -v --junitxml=test-results/test_install_progress.py.xml
+      - name: tests/test_languages.py
+        timeout-minutes: 2
+        run: python -m pytest tests/test_languages.py -v --junitxml=test-results/test_languages.py.xml
+      - name: tests/test_ocr_and_imports.py
+        timeout-minutes: 2
+        run: python -m pytest tests/test_ocr_and_imports.py -v --junitxml=test-results/test_ocr_and_imports.py.xml
+      - name: tests/test_offline_v4.py
+        timeout-minutes: 2
+        run: python -m pytest tests/test_offline_v4.py -v --junitxml=test-results/test_offline_v4.py.xml
+      - name: tests/test_paste.py
+        timeout-minutes: 2
+        run: python -m pytest tests/test_paste.py -v --junitxml=test-results/test_paste.py.xml
+      - name: tests/test_paste_stale_v4.py
+        timeout-minutes: 2
+        run: python -m pytest tests/test_paste_stale_v4.py -v --junitxml=test-results/test_paste_stale_v4.py.xml
+      - name: tests/test_player_seek.py
+        timeout-minutes: 2
+        run: python -m pytest tests/test_player_seek.py -v --junitxml=test-results/test_player_seek.py.xml
+      - name: tests/test_readaloud.py
+        timeout-minutes: 2
+        run: python -m pytest tests/test_readaloud.py -v --junitxml=test-results/test_readaloud.py.xml
+      - name: tests/test_release_v5_friction.py
+        timeout-minutes: 2
+        run: python -m pytest tests/test_release_v5_friction.py -v --junitxml=test-results/test_release_v5_friction.py.xml
+      - name: tests/test_setup_gui_scoping.py
+        timeout-minutes: 2
+        run: python -m pytest tests/test_setup_gui_scoping.py -v --junitxml=test-results/test_setup_gui_scoping.py.xml
+      - name: tests/test_shortcut_dialog.py
+        timeout-minutes: 2
+        run: python -m pytest tests/test_shortcut_dialog.py -v --junitxml=test-results/test_shortcut_dialog.py.xml
+      - name: tests/test_silence.py
+        timeout-minutes: 2
+        run: python -m pytest tests/test_silence.py -v --junitxml=test-results/test_silence.py.xml
+      - name: tests/test_startup_safety.py
+        timeout-minutes: 2
+        run: python -m pytest tests/test_startup_safety.py -v --junitxml=test-results/test_startup_safety.py.xml
+      - name: tests/test_theme_system.py
+        timeout-minutes: 2
+        run: python -m pytest tests/test_theme_system.py -v --junitxml=test-results/test_theme_system.py.xml
+      - name: tests/test_transformers.py
+        timeout-minutes: 2
+        run: python -m pytest tests/test_transformers.py -v --junitxml=test-results/test_transformers.py.xml
+      - name: tests/test_transformers_pipeline.py
+        timeout-minutes: 2
+        run: python -m pytest tests/test_transformers_pipeline.py -v --junitxml=test-results/test_transformers_pipeline.py.xml
+      - name: tests/test_transformers_v4.py
+        timeout-minutes: 2
+        run: python -m pytest tests/test_transformers_v4.py -v --junitxml=test-results/test_transformers_v4.py.xml
+      - name: tests/test_tray_popup.py
+        timeout-minutes: 2
+        run: python -m pytest tests/test_tray_popup.py -v --junitxml=test-results/test_tray_popup.py.xml
+      - name: tests/test_ui3_done_sound.py
+        timeout-minutes: 2
+        run: python -m pytest tests/test_ui3_done_sound.py -v --junitxml=test-results/test_ui3_done_sound.py.xml
+      - name: tests/test_uninstall.py
+        timeout-minutes: 2
+        run: python -m pytest tests/test_uninstall.py -v --junitxml=test-results/test_uninstall.py.xml
+      - name: tests/test_v3_ui_contracts.py
+        timeout-minutes: 2
+        run: python -m pytest tests/test_v3_ui_contracts.py -v --junitxml=test-results/test_v3_ui_contracts.py.xml
+      - name: tests/test_v4_read_history.py
+        timeout-minutes: 2
+        run: python -m pytest tests/test_v4_read_history.py -v --junitxml=test-results/test_v4_read_history.py.xml
+      - name: tests/test_v5_round.py
+        timeout-minutes: 2
+        run: python -m pytest tests/test_v5_round.py -v --junitxml=test-results/test_v5_round.py.xml
+      - name: tests/test_v6_round.py
+        timeout-minutes: 2
+        run: python -m pytest tests/test_v6_round.py -v --junitxml=test-results/test_v6_round.py.xml
+      - name: tests/test_v7_round.py
+        timeout-minutes: 2
+        run: python -m pytest tests/test_v7_round.py -v --junitxml=test-results/test_v7_round.py.xml
+      - name: tests/test_voice_edit.py
+        timeout-minutes: 2
+        run: python -m pytest tests/test_voice_edit.py -v --junitxml=test-results/test_voice_edit.py.xml
+      - name: tests/test_winstart_registry.py
+        timeout-minutes: 2
+        run: python -m pytest tests/test_winstart_registry.py -v --junitxml=test-results/test_winstart_registry.py.xml
+      - name: Save module reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Windows-module-results
+          path: test-results/*.xml
+          if-no-files-found: warn
