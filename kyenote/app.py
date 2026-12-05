@@ -37,7 +37,7 @@ from kyenote.sarvam.client import SarvamClient
 from kyenote.sarvam.errors import TOPUP_URL, SarvamError
 from kyenote.settings import DEFAULT_HOTKEYS, PACES, Settings, load_settings, save_settings, settings_path
 from kyenote.startup import FAILED, install_excepthooks, optional
-from kyenote.stats import word_count
+from kyenote.stats import record_speech, word_count
 from kyenote.uninstall import FROZEN_UNINSTALL_HINT
 from kyenote.system_port import SystemPastePort
 from kyenote.voice_edit import FAIL_MESSAGE, EditHistory, VoiceEditor, is_undo_command
@@ -1372,6 +1372,7 @@ class Controller(QObject):
         count = word_count(text)
         s.stats_words += count
         s.stats_dictation_seconds += float(getattr(outcome, "seconds", 0) or 0)
+        record_speech(s, outcome)
         today = time.strftime("%Y-%m-%d")
         if today not in s.stats_days:
             s.stats_days.append(today)
@@ -1408,6 +1409,7 @@ class Controller(QObject):
         count = word_count(text)
         s.stats_words += count
         s.stats_dictation_seconds += outcome.seconds
+        record_speech(s, outcome)
         today = time.strftime("%Y-%m-%d")
         if today not in s.stats_days:
             s.stats_days.append(today)

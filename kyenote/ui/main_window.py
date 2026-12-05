@@ -44,7 +44,7 @@ from kyenote.languages import DICTATE_LANGUAGES, LANGUAGE_NAMES, SCRIPT_MODES, T
 from kyenote.sarvam.errors import KEY_URL, TOPUP_URL
 from kyenote.readaloud import BUILTIN_PRONUNCIATIONS, is_builtin_pronunciation_word
 from kyenote.settings import HOTKEY_LABELS, PACES, PLAYBACK_PACES, THEME_CHOICES
-from kyenote.stats import format_minutes, streak, time_saved_seconds, word_count
+from kyenote.stats import format_minutes, speaking_wpm, streak, time_saved_seconds, word_count
 from kyenote.transformers import DEFAULT_TRIGGER_WORD
 from kyenote.ui import theme as t
 from kyenote.ui import widgets as w
@@ -3048,7 +3048,7 @@ class MainWindow(QWidget):
         self._ins_section(overview, "Your voice at work", "mic")
         grid = QGridLayout()
         grid.setSpacing(10)
-        self.ins_wpm = w.StatCard("Speed", "0", "words per minute")
+        self.ins_wpm = w.StatCard("Speed", "0", "spoken words per minute")
         self.ins_wpm.value.setFont(t.heading(t.TYPE_STAT))
         self.ins_words = w.StatCard("Total words dictated", "0", "all time")
         self.ins_words.value.setFont(t.heading(t.TYPE_STAT))
@@ -4080,7 +4080,7 @@ class MainWindow(QWidget):
         words = s.stats_words
         seconds = s.stats_dictation_seconds
         saved = time_saved_seconds(words, seconds) if words else 0
-        wpm = (words / (seconds / 60.0)) if seconds >= 1 else 0
+        wpm = speaking_wpm(s.stats_spoken_words, s.stats_spoken_seconds)
         days = streak(s.stats_days)
         self.metric_words.set_value(f"{words:,}")
         self.metric_time.set_value(format_minutes(saved))
