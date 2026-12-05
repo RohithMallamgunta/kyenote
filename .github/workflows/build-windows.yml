@@ -31,9 +31,13 @@ jobs:
             echo "pyflakes found real errors"; exit 1
           fi
 
+      - name: Check installer PowerShell syntax in a fresh process
+        timeout-minutes: 2
+        run: python -m pytest tests/test_final_installer.py::test_powershell_scripts_parse -v
+
       - name: Test (mocked, no API key needed)
         timeout-minutes: 5
-        run: python -m pytest -v --junitxml=windows-tests.xml
+        run: python -m pytest -v --deselect=tests/test_final_installer.py::test_powershell_scripts_parse --junitxml=windows-tests.xml
 
       - name: Save Windows test results
         if: always()
