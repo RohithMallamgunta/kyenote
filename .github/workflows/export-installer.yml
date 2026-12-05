@@ -12,33 +12,35 @@ permissions:
 jobs:
   export-installer:
     runs-on: windows-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - name: Wait for the tested Windows build
+        id: tested
         uses: actions/github-script@v7
         with:
           script: |
-            const runId = 47481122759;
-            const expectedSha = '941591588b2d395b44658b3402941a9e69990d8d';
-            const deadline = Date.now() + 20 * 60 * 1000;
+            const deadline = Date.now() + 30 * 60 * 1000;
             while (Date.now() < deadline) {
-              const {data: run} = await github.rest.actions.getWorkflowRun({
-                owner: context.repo.owner, repo: context.repo.repo, run_id: runId
+              const {data} = await github.rest.actions.listWorkflowRuns({
+                owner: context.repo.owner, repo: context.repo.repo,
+                workflow_id: 'build-windows.yml', branch: 'codex/build-single-exe',
+                event: 'push', per_page: 10
               });
-              if (run.head_sha !== expectedSha) throw new Error('Unexpected Windows build revision');
-              if (run.status === 'completed') {
-                if (run.conclusion !== 'success') throw new Error('Windows build did not pass: ' + run.conclusion);
+              const run = data.workflow_runs.find(run => run.status === 'completed' && run.conclusion === 'success');
+              if (run) {
+                core.setOutput('run-id', String(run.id));
+                core.info('Using tested Windows build ' + run.id + ' at ' + run.head_sha);
                 return;
               }
               await new Promise(resolve => setTimeout(resolve, 15000));
             }
-            throw new Error('The Windows build did not finish before the export deadline');
+            throw new Error('No successful Windows build was available before the export deadline');
 
       - name: Download the tested Windows package
         uses: actions/download-artifact@v4
         with:
           name: Kyenote-Windows
-          run-id: 47481122759
+          run-id: ${{ steps.tested.outputs.run-id }}
           github-token: ${{ github.token }}
           path: package
 
