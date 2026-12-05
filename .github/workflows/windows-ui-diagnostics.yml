@@ -36,11 +36,11 @@ jobs:
           name: kyenote-ui-bootstrap
           path: diagnostics
           if-no-files-found: error
-      - name: Reproduce the first failing UI module
+      - name: Reproduce the complete Windows UI suite
         timeout-minutes: 3
         shell: pwsh
         run: |
-          python -m pytest tests/test_beta_round.py -vv --setup-show --timeout=45 -o faulthandler_timeout=25 --junitxml=diagnostics/ui-results.xml 2>&1 | Tee-Object -FilePath diagnostics/pytest-ui.log
+          python -m pytest -vv --setup-show --timeout=45 -o faulthandler_timeout=25 --junitxml=diagnostics/ui-results.xml 2>&1 | Tee-Object -FilePath diagnostics/pytest-ui.log
           exit $LASTEXITCODE
       - name: Save diagnostic logs
         if: always()
