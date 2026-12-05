@@ -31,7 +31,7 @@ jobs:
           faulthandler.enable()
           faulthandler.dump_traceback_later(30, repeat=True)
           from pathlib import Path
-          result = pytest.main(["-vv", "--setup-show", "--capture=no", "--timeout=60", "-o", "faulthandler_timeout=30", "--junitxml=diagnostics/ui-results.xml"])
+          result = pytest.main(["-vv", "--setup-show", "--timeout=60", "-o", "faulthandler_timeout=30", "--junitxml=diagnostics/ui-results.xml"])
           Path("diagnostics/result.txt").write_text(str(result))
           faulthandler.cancel_dump_traceback_later()
           raise SystemExit(result)
@@ -55,4 +55,8 @@ jobs:
           if (Test-Path diagnostics/pid.txt) {
             $testPid = [int](Get-Content diagnostics/pid.txt)
             Stop-Process -Id $testPid -Force -ErrorAction SilentlyContinue
+          }
+          if (!(Test-Path diagnostics/result.txt)) { throw "The test run did not finish" }
+          if ([int](Get-Content diagnostics/result.txt) -ne 0) {
+            throw "The Windows tests failed; see the saved trace"
           }

@@ -3,7 +3,77 @@ import sys
 import tempfile
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 os.environ.setdefault("KYENOTE_DATA_DIR", tempfile.mkdtemp(prefix="kyenote-tests-"))
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+
+
+@pytest.fixture(scope="session", autouse=True)
+def qt_application():
+    """Keep the one QApplication alive until all Qt tests have finished."""
+    from PySide6.QtWidgets import QApplication
+
+    application = QApplication.instance() or QApplication([])
+    application.setQuitOnLastWindowClosed(False)
+    yield application
+
+
+@pytest.fixture(autouse=True)
+def qt_objects(qt_application, monkeypatch):
+    """Retain controllers and release their Qt objects on the test's GUI thread.
+
+    quit() ends the real application's event loop; it does not delete its windows
+    or controllers. Tests keep using that loop, so they must release those objects
+    explicitly instead of leaving timers and Python cycles for a later test.
+    """
+    import gc
+
+    from PySide6.QtCore import QCoreApplication, QEvent, QTimer
+    from PySide6.QtWidgets import QApplication
+    from shiboken6 import isValid
+    from kyenote.app import Controller
+
+    controllers = []
+    original_init = Controller.__init__
+
+    def retained_init(controller, *args, **kwargs):
+        controllers.append(controller)
+        original_init(controller, *args, **kwargs)
+
+    monkeypatch.setattr(Controller, "__init__", retained_init)
+    yield
+
+    for controller in controllers:
+        if not isValid(controller):
+            continue
+        for timer in controller.findChildren(QTimer):
+            timer.stop()
+        session = getattr(controller, "session", None)
+        if session is not None:
+            session.cancel()
+        for name in ("meter", "player", "hotkeys"):
+            service = getattr(controller, name, None)
+            if service is not None:
+                service.stop()
+        hotkeys = getattr(controller, "hotkeys", None)
+        thread = getattr(hotkeys, "_thread", None)
+        if thread is not None:
+            thread.join(timeout=2)
+            assert not thread.is_alive(), "The keyboard hook did not stop after its UI test"
+        client = getattr(controller, "client", None)
+        if client is not None:
+            client.close()
+
+    for widget in QApplication.topLevelWidgets():
+        widget.close()
+        widget.deleteLater()
+    for controller in controllers:
+        if isValid(controller):
+            controller.deleteLater()
+    QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+    qt_application.processEvents()
+    controllers.clear()
+    gc.collect()
