@@ -7,8 +7,36 @@ on:
     tags: ["v*"]
 
 jobs:
+  stop-stale-builds:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      actions: write
+    steps:
+      - name: Stop the superseded build and export
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const stale = [
+              [47481122759, '941591588b2d395b44658b3402941a9e69990d8d'],
+              [47481784101, '1ad0d3b8189fa7ebc4de8a36444b624b6868cb56']
+            ];
+            for (const [run_id, expectedSha] of stale) {
+              const args = {owner: context.repo.owner, repo: context.repo.repo, run_id};
+              const {data: run} = await github.rest.actions.getWorkflowRun(args);
+              if (run.head_sha !== expectedSha || run.status === 'completed') continue;
+              try { await github.rest.actions.cancelWorkflowRun(args); }
+              catch (error) {
+                if (error.status !== 409) core.warning('Could not stop superseded run ' + run_id);
+              }
+            }
+
   kyenote-exe:
+    needs: stop-stale-builds
     runs-on: windows-latest
+    timeout-minutes: 25
+    env:
+      PYTHONUNBUFFERED: "1"
     steps:
       - uses: actions/checkout@v4
 
@@ -17,7 +45,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install
-        run: python -m pip install --upgrade pip && python -m pip install -r requirements-dev.txt
+        run: python -m pip install --upgrade pip && python -m pip install -r requirements-dev.txt pytest-timeout
 
       - name: Lint (fails on real errors; unused-import style warnings are only listed)
         shell: bash
@@ -29,7 +57,7 @@ jobs:
           fi
 
       - name: Test (mocked, no API key needed)
-        run: python -m pytest
+        run: python -m pytest -vv --timeout=30 -o faulthandler_timeout=20
 
       - name: Import check (Windows modules)
         run: python -c "import kyenote.win.uia, kyenote.win.ocr, kyenote.win.focus, kyenote.win.edit_control, kyenote.win.input, kyenote.app; print('imports ok')"
